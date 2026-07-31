@@ -30,7 +30,8 @@ const CONFIG = {
   apiVersion: "2025-10",
 
   // The bundle variant SKUs that should trigger the automation.
-  triggerSkus: ["BLK_GRBUNDLE", "OR_GRBUNDLE"],
+  // These are the "Grill + Bag + Charcoal" variants of The Thaan Grill.
+  triggerSkus: ["GR18BK_BNDL", "GR18OR_BNDL"],
 
   // The Carrying Bag variant to add (gid form).
   bagVariantGid: "gid://shopify/ProductVariant/47596087574715", // SKU GRBAG

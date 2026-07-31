@@ -1,6 +1,6 @@
 # Thaan — Post-Purchase Bundle → Free Carrying Bag Automation
 
-When a customer buys a **Grill Bundle** (Black `BLK_GRBUNDLE` or Orange `OR_GRBUNDLE`),
+When a customer buys a **Grill + Bag + Charcoal bundle** (Black `GR18BK_BNDL` or Orange `GR18OR_BNDL`),
 this automation automatically adds a **Grill Carrying Bag** (`GRBAG`) to the order as its
 own line item and discounts it **100% ($0)** — because the bag is already included in the
 bundle price.
@@ -127,7 +127,7 @@ All configurable at the top of `worker.js` in the `CONFIG` block:
 
 | Behavior | Default | Change in `CONFIG` |
 |---|---|---|
-| Trigger SKUs | `BLK_GRBUNDLE`, `OR_GRBUNDLE` | `triggerSkus` |
+| Trigger SKUs | `GR18BK_BNDL`, `GR18OR_BNDL` | `triggerSkus` |
 | Bag added | `GRBAG` variant, $0 | `bagVariantGid` / `discountPercent` |
 | Quantity | **1 bag per bundle unit** | `oneBagPerBundle` (set `false` for one bag total) |
 | Runs twice? | No — order is tagged `bag-auto-added` and re-checked for an existing bag line | `processedTag` |
