@@ -13,4 +13,4 @@ main = "worker.js"
 compatibility_date = "2025-01-01"
 
 [vars]
-SHOPIFY_STORE = "your-store.myshopify.com"
+SHOPIFY_STORE = "thaancharcoal.myshopify.com"
