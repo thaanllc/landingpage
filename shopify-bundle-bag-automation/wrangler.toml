@@ -1,0 +1,16 @@
+# Cloudflare Worker config for the Thaan post-purchase bundle-bag automation.
+# Deploy with:  npx wrangler deploy
+#
+# Secrets (set once, never committed) — see README.md:
+#   npx wrangler secret put SHOPIFY_ADMIN_TOKEN
+#   npx wrangler secret put SHOPIFY_WEBHOOK_SECRET
+#
+# SHOPIFY_STORE is not a secret, so it lives here as a plain var. Replace the
+# value with your *.myshopify.com admin domain (Settings -> Domains in Shopify).
+
+name = "thaan-bundle-bag-automation"
+main = "worker.js"
+compatibility_date = "2025-01-01"
+
+[vars]
+SHOPIFY_STORE = "your-store.myshopify.com"
