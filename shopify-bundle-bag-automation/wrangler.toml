@@ -2,8 +2,9 @@
 # Deploy with:  npx wrangler deploy
 #
 # Secrets (set once, never committed) — see README.md:
-#   npx wrangler secret put SHOPIFY_ADMIN_TOKEN
-#   npx wrangler secret put SHOPIFY_WEBHOOK_SECRET
+#   npx wrangler secret put SHOPIFY_CLIENT_ID       # Dev Dashboard app Client ID
+#   npx wrangler secret put SHOPIFY_CLIENT_SECRET   # Dev Dashboard app Secret
+#   npx wrangler secret put SHOPIFY_WEBHOOK_SECRET  # webhook signing secret
 #
 # SHOPIFY_STORE is not a secret, so it lives here as a plain var. Replace the
 # value with your *.myshopify.com admin domain (Settings -> Domains in Shopify).

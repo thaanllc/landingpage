@@ -12,7 +12,13 @@
  *           -> orderEditCommit  (+ tag the order so we never double-add)
  *
  * All store-specific values are baked into CONFIG below. Secrets come from
- * environment bindings (see wrangler.toml / README.md).
+ * environment bindings (see wrangler.toml / README.md):
+ *   SHOPIFY_CLIENT_ID / SHOPIFY_CLIENT_SECRET — the Dev Dashboard app's
+ *       credentials. The Worker exchanges them for a short-lived Admin API
+ *       token via the OAuth client-credentials grant (Dev Dashboard apps do
+ *       not issue a static shpat_ token; they mint one per ~24h).
+ *   SHOPIFY_WEBHOOK_SECRET — signing secret used to verify inbound webhooks.
+ *   SHOPIFY_STORE — the *.myshopify.com admin domain (plain var, not secret).
  */
 
 // ---------------------------------------------------------------------------
@@ -177,15 +183,57 @@ async function handleOrder(order, env) {
 }
 
 // ---------------------------------------------------------------------------
+// Admin API access token (Dev Dashboard client-credentials grant)
+// ---------------------------------------------------------------------------
+// Dev Dashboard apps do not expose a static Admin API token — they mint a
+// short-lived one (~24h) by POSTing client_id + client_secret to the store's
+// OAuth token endpoint. We cache it in the isolate and refresh a minute before
+// it expires, so a burst of orders doesn't hit the token endpoint every time.
+let cachedToken = null; // { token: string, expiresAt: number (epoch ms) }
+
+async function getAccessToken(env) {
+  const now = Date.now();
+  if (cachedToken && cachedToken.expiresAt > now + 60_000) {
+    return cachedToken.token;
+  }
+
+  const url = `https://${env.SHOPIFY_STORE}/admin/oauth/access_token`;
+  const res = await fetch(url, {
+    method: "POST",
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify({
+      client_id: env.SHOPIFY_CLIENT_ID,
+      client_secret: env.SHOPIFY_CLIENT_SECRET,
+      grant_type: "client_credentials",
+    }),
+  });
+
+  if (!res.ok) {
+    const body = await res.text();
+    throw new Error(`Token request HTTP ${res.status}: ${body}`);
+  }
+
+  const json = await res.json();
+  if (!json.access_token) {
+    throw new Error(`Token response missing access_token: ${JSON.stringify(json)}`);
+  }
+
+  const ttlMs = (Number(json.expires_in) || 3600) * 1000;
+  cachedToken = { token: json.access_token, expiresAt: now + ttlMs };
+  return cachedToken.token;
+}
+
+// ---------------------------------------------------------------------------
 // Shopify Admin GraphQL helper
 // ---------------------------------------------------------------------------
 async function shopifyGraphQL(env, query, variables) {
+  const token = await getAccessToken(env);
   const url = `https://${env.SHOPIFY_STORE}/admin/api/${CONFIG.apiVersion}/graphql.json`;
   const res = await fetch(url, {
     method: "POST",
     headers: {
       "content-type": "application/json",
-      "X-Shopify-Access-Token": env.SHOPIFY_ADMIN_TOKEN,
+      "X-Shopify-Access-Token": token,
     },
     body: JSON.stringify({ query, variables }),
   });

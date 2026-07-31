@@ -27,21 +27,30 @@ Total setup time: ~15 minutes. You only do this once.
 
 ---
 
-## Step 1 — Create a Shopify custom app (gets the API token)
+## Step 1 — Create the app in the Shopify Dev Dashboard (gets the API credentials)
 
-1. Shopify admin → **Settings → Apps and sales channels → Develop apps**.
-2. Click **Allow custom app development** if prompted, then **Create an app**.
-   Name it e.g. `Bundle Bag Automation`.
-3. Open the app → **Configuration → Admin API integration → Configure** and enable these
-   scopes:
-   - `read_orders`
+> Since **January 1, 2026** you can no longer create custom apps inside the Shopify admin.
+> New apps are created in the **Dev Dashboard** ([dev.shopify.com](https://dev.shopify.com)).
+> This is an "API-only" app — no UI, no embedding, no app proxy — that just holds
+> credentials for the Admin API.
+
+1. **Dev Dashboard → Create app**, build with the Dev Dashboard (API-only). Name it e.g.
+   `ADDBAG`. Turn **off** "Embed app in Shopify admin"; leave App URL / app proxy /
+   legacy install flow blank/off.
+2. In the app's **Configuration**, add these Admin API access scopes:
    - `write_orders`
-   - `read_order_edits`
    - `write_order_edits`
    - `read_products`
-4. **Save**, then go to **API credentials → Install app**.
-5. Copy the **Admin API access token** (starts with `shpat_…`). You see it once — save it.
-   This becomes `SHOPIFY_ADMIN_TOKEN`.
+
+   (`read_orders` / `read_order_edits` aren't required — the Worker reads the order from
+   the webhook payload, never by querying. Add them if you hit an access error.)
+3. Choose **Custom distribution** for your store and install it on `your-store.myshopify.com`.
+4. Open **Settings → Credentials** and copy the **Client ID** and **Secret**. These become
+   `SHOPIFY_CLIENT_ID` and `SHOPIFY_CLIENT_SECRET`.
+
+There is **no static `shpat_` token** to copy — Dev Dashboard apps mint a short-lived
+(~24h) token via the OAuth client-credentials grant. The Worker does this exchange itself
+on demand, so you only ever store the Client ID and Secret.
 
 ## Step 2 — Note your store domain
 
@@ -63,11 +72,14 @@ npx wrangler deploy         # deploys the Worker, prints its public URL
 
 Copy the URL it prints, e.g. `https://thaan-bundle-bag-automation.<you>.workers.dev`.
 
-Then set the two secrets (they are encrypted, never stored in git):
+Then set the secrets (they are encrypted, never stored in git):
 
 ```bash
-npx wrangler secret put SHOPIFY_ADMIN_TOKEN
-# paste the shpat_… token from Step 1
+npx wrangler secret put SHOPIFY_CLIENT_ID
+# paste the Client ID from Step 1
+
+npx wrangler secret put SHOPIFY_CLIENT_SECRET
+# paste the Secret from Step 1
 
 npx wrangler secret put SHOPIFY_WEBHOOK_SECRET
 # paste the signing secret from Step 4 (do Step 4 first to get it)
